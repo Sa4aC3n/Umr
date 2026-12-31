@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.sa4ac3n.umr"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.sa4ac3n.umr"
