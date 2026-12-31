@@ -138,7 +138,7 @@ DRAFT → SOURCE_VERIFIED → SPECIALIST_REVIEW → TRANSLATION_REVIEW (if neede
 - Android Gradle Plugin: 9.4.1
 - Gradle wrapper: 9.6.0
 - Kotlin: 2.5.0
-- Compose BOM: 2026.09.00
+- Compose BOM: 2026.04.01
 - compileSdk: 36
 - targetSdk: 36 (يعاد التحقق من سياسة Google Play قبل كل إصدار)
 - minSdk: 24
