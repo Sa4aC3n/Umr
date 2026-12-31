@@ -2,6 +2,8 @@ package com.sa4ac3n.umr.prayer
 
 import androidx.annotation.StringRes
 import com.sa4ac3n.umr.R
+import java.util.GregorianCalendar
+import java.util.TimeZone
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.acos
@@ -25,20 +27,35 @@ data class PrayerCity(
     @StringRes val nameRes: Int,
     val latitude: Double,
     val longitude: Double,
-    val utcOffsetHours: Double,
-    val timeZoneLabel: String
-)
+    val zoneId: String,
+    val method: PrayerMethod = PrayerMethod.UMM_AL_QURA
+) {
+    /** UTC offset on the given date, so that daylight saving time is included. */
+    fun utcOffsetHours(year: Int, month: Int, day: Int): Double {
+        val noon = GregorianCalendar(TimeZone.getTimeZone(zoneId)).apply {
+            clear()
+            set(year, month - 1, day, 12, 0)
+        }
+        return noon.timeZone.getOffset(noon.timeInMillis) / 3_600_000.0
+    }
+}
+
+enum class PrayerMethod(val fajrDepression: Double, val ishaDepression: Double?) {
+    /** Isha is a fixed interval after Maghrib: 90 minutes, 120 in Ramadan. */
+    UMM_AL_QURA(18.5, null),
+    EGYPTIAN(19.5, 17.5)
+}
 
 val presetPrayerCities = listOf(
-    PrayerCity("makkah", R.string.channel_makkah, 21.4225, 39.8262, 3.0, "UTC+3 (Asia/Riyadh)"),
-    PrayerCity("madinah", R.string.channel_madinah, 24.4672, 39.6111, 3.0, "UTC+3 (Asia/Riyadh)"),
-    PrayerCity("jeddah", R.string.city_jeddah, 21.4858, 39.1925, 3.0, "UTC+3 (Asia/Riyadh)"),
-    PrayerCity("riyadh", R.string.city_riyadh, 24.7136, 46.6753, 3.0, "UTC+3 (Asia/Riyadh)"),
-    PrayerCity("cairo", R.string.city_cairo, 30.0444, 31.2357, 2.0, "UTC+2 (Africa/Cairo)"),
-    PrayerCity("istanbul", R.string.city_istanbul, 41.0082, 28.9784, 3.0, "UTC+3 (Europe/Istanbul)"),
-    PrayerCity("jakarta", R.string.city_jakarta, -6.2088, 106.8456, 7.0, "UTC+7 (Asia/Jakarta)"),
-    PrayerCity("kuala_lumpur", R.string.city_kuala_lumpur, 3.1390, 101.6869, 8.0, "UTC+8 (Asia/Kuala_Lumpur)"),
-    PrayerCity("london", R.string.city_london, 51.5072, -0.1276, 0.0, "UTC+0 (Europe/London)")
+    PrayerCity("makkah", R.string.channel_makkah, 21.4225, 39.8262, "Asia/Riyadh"),
+    PrayerCity("madinah", R.string.channel_madinah, 24.4672, 39.6111, "Asia/Riyadh"),
+    PrayerCity("jeddah", R.string.city_jeddah, 21.4858, 39.1925, "Asia/Riyadh"),
+    PrayerCity("riyadh", R.string.city_riyadh, 24.7136, 46.6753, "Asia/Riyadh"),
+    PrayerCity("cairo", R.string.city_cairo, 30.0444, 31.2357, "Africa/Cairo", PrayerMethod.EGYPTIAN),
+    PrayerCity("istanbul", R.string.city_istanbul, 41.0082, 28.9784, "Europe/Istanbul"),
+    PrayerCity("jakarta", R.string.city_jakarta, -6.2088, 106.8456, "Asia/Jakarta"),
+    PrayerCity("kuala_lumpur", R.string.city_kuala_lumpur, 3.1390, 101.6869, "Asia/Kuala_Lumpur"),
+    PrayerCity("london", R.string.city_london, 51.5072, -0.1276, "Europe/London")
 )
 
 data class DailyPrayerTimes(
@@ -50,23 +67,20 @@ data class DailyPrayerTimes(
     val ishaMinutes: Int
 )
 
-/**
- * Pure offline astronomical calculator using the Umm al-Qura convention:
- * Fajr solar depression 18.5°, Isha 90 minutes after Maghrib.
- */
+/** Pure offline astronomical calculator. */
 object PrayerCalculator {
-    private const val FAJR_DEPRESSION_DEG = 18.5
     private const val SUNRISE_DEPRESSION_DEG = 0.833
-    private const val ISHA_AFTER_MAGHRIB_HOURS = 1.5
 
-    fun calculateUmmAlQura(
+    fun calculate(
         year: Int,
         month: Int,
         day: Int,
         latitude: Double,
         longitude: Double,
         utcOffsetHours: Double,
-        asrSchool: AsrSchool = AsrSchool.STANDARD
+        asrSchool: AsrSchool = AsrSchool.STANDARD,
+        method: PrayerMethod = PrayerMethod.UMM_AL_QURA,
+        isRamadan: Boolean = false
     ): DailyPrayerTimes {
         val jd = julianDay(year, month, day) - longitude / (15.0 * 24.0)
         val d = jd - 2451545.0
@@ -84,13 +98,15 @@ object PrayerCalculator {
 
         val solarNoon = 12.0 + utcOffsetHours - longitude / 15.0 - eqtHours
 
-        val fajrHours = solarNoon - hourAngleForDepression(FAJR_DEPRESSION_DEG, latitude, declDeg)
+        val fajrHours = solarNoon - hourAngleForDepression(method.fajrDepression, latitude, declDeg)
         val sunriseHours = solarNoon - hourAngleForDepression(SUNRISE_DEPRESSION_DEG, latitude, declDeg)
         val dhuhrHours = solarNoon + 1.0 / 60.0
         val shadowFactor = if (asrSchool == AsrSchool.HANAFI) 2.0 else 1.0
         val asrHours = solarNoon + hourAngleForAsr(shadowFactor, latitude, declDeg)
         val maghribHours = solarNoon + hourAngleForDepression(SUNRISE_DEPRESSION_DEG, latitude, declDeg)
-        val ishaHours = maghribHours + ISHA_AFTER_MAGHRIB_HOURS
+        val ishaHours = method.ishaDepression
+            ?.let { solarNoon + hourAngleForDepression(it, latitude, declDeg) }
+            ?: (maghribHours + if (isRamadan) 2.0 else 1.5)
 
         return DailyPrayerTimes(
             fajrMinutes = hoursToMinutes(fajrHours),

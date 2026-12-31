@@ -330,7 +330,8 @@
     <string name="prayer_asr">Asr</string>
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
-    <string name="prayer_method_meta">Method: Umm al-Qura (Fajr 18.5°, Isha +90 min after Maghrib) • Offline astronomical calculation • Timezone: %1$s</string>
+    <string name="prayer_method_meta">Method: Umm al-Qura (Fajr 18.5°, Isha 90 minutes after Maghrib, 120 in Ramadan). May differ from your local timetable. Time zone: %1$s</string>
+    <string name="prayer_method_egypt">Method: Egyptian General Authority of Survey (Fajr 19.5°, Isha 17.5°). Time zone: %1$s</string>
     <string name="qibla_title">Qibla direction</string>
     <string name="qibla_bearing_info">Qibla bearing: %1$d° from North • Distance: %2$d km</string>
     <string name="qibla_compass_note">Compass accuracy depends on device sensors and nearby metal or magnets. Move your phone in a figure-8 to calibrate when needed.</string>
@@ -340,7 +341,7 @@
     <string name="more_trips_desc">Manage trips, flights, hotels, transfers, timeline and offline PDF export.</string>
     <string name="more_packing_desc">Packing checklists by traveller profile with local offline storage.</string>
     <string name="more_official_desc">Verified contacts and official sites for PRH, Nusuk, Hajj, Health and Rail.</string>
-    <string name="more_prayer_desc">Offline Umm al-Qura prayer times and Qibla compass.</string>
+    <string name="more_prayer_desc">Offline prayer times and Qibla compass.</string>
     <string name="more_library_desc">Verification and permission status for Quran, Hadith and scholarly review.</string>
     <string name="more_settings_desc">Font scale, high contrast, privacy guarantees and source registry.</string>
     <string name="library_title">Religious library &amp; governance</string>

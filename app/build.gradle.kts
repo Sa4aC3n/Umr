@@ -26,6 +26,11 @@ android {
     }
 }
 
+// Room writes each database version here, so that later migrations can be checked.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.04.01")
     implementation(composeBom)

@@ -94,7 +94,7 @@ interface TripDao {
         TransferEntity::class
     ],
     version = 1,
-    exportSchema = false
+    exportSchema = true
 )
 @TypeConverters(TripTypeConverters::class)
 abstract class ManasekDatabase : RoomDatabase() {

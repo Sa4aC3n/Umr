@@ -7,7 +7,7 @@ import org.junit.Test
 class PrayerCalculatorTest {
     @Test
     fun makkahWinterPrayerTimesAreOrderedAndRealistic() {
-        val times = PrayerCalculator.calculateUmmAlQura(
+        val times = PrayerCalculator.calculate(
             year = 2026,
             month = 12,
             day = 31,
@@ -33,8 +33,8 @@ class PrayerCalculatorTest {
 
     @Test
     fun hanafiAsrIsLaterThanStandardAsr() {
-        val standard = PrayerCalculator.calculateUmmAlQura(2026, 6, 15, 24.4672, 39.6111, 3.0, AsrSchool.STANDARD)
-        val hanafi = PrayerCalculator.calculateUmmAlQura(2026, 6, 15, 24.4672, 39.6111, 3.0, AsrSchool.HANAFI)
+        val standard = PrayerCalculator.calculate(2026, 6, 15, 24.4672, 39.6111, 3.0, AsrSchool.STANDARD)
+        val hanafi = PrayerCalculator.calculate(2026, 6, 15, 24.4672, 39.6111, 3.0, AsrSchool.HANAFI)
         assertTrue(hanafi.asrMinutes > standard.asrMinutes + 30)
     }
 
@@ -58,5 +58,29 @@ class PrayerCalculatorTest {
     fun formatsMinutesProperly() {
         assertEquals("05:09", PrayerCalculator.formatMinutes(5 * 60 + 9))
         assertEquals("00:00", PrayerCalculator.formatMinutes(1440))
+    }
+
+    @Test
+    fun cairoOffsetFollowsDaylightSavingTime() {
+        val cairo = presetPrayerCities.first { it.id == "cairo" }
+        assertEquals(2.0, cairo.utcOffsetHours(2026, 1, 15), 0.0)
+        assertEquals(3.0, cairo.utcOffsetHours(2026, 7, 15), 0.0)
+        val london = presetPrayerCities.first { it.id == "london" }
+        assertEquals(1.0, london.utcOffsetHours(2026, 7, 15), 0.0)
+    }
+
+    @Test
+    fun ishaIsTwoHoursAfterMaghribInRamadan() {
+        val times = PrayerCalculator.calculate(2027, 2, 15, 21.4225, 39.8262, 3.0, isRamadan = true)
+        assertEquals(120, times.ishaMinutes - times.maghribMinutes)
+    }
+
+    @Test
+    fun egyptianMethodHasEarlierFajrThanUmmAlQura() {
+        val ummAlQura = PrayerCalculator.calculate(2026, 1, 15, 30.0444, 31.2357, 2.0)
+        val egyptian = PrayerCalculator.calculate(
+            2026, 1, 15, 30.0444, 31.2357, 2.0, method = PrayerMethod.EGYPTIAN
+        )
+        assertTrue(egyptian.fajrMinutes < ummAlQura.fajrMinutes)
     }
 }
