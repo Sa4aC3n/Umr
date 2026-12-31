@@ -28,8 +28,6 @@
     <string name="home_status">Foundation stage — features in progress</string>
     <string name="trip_title">My trip</string>
     <string name="trip_body">Keep your flights, hotels and transfers in one place.</string>
-    <string name="rituals_title">Ritual guide</string>
-    <string name="rituals_body">Hajj and Umrah steps and counters will work offline.</string>
     <string name="maps_title">Maps and services</string>
     <string name="maps_body">Maps of Makkah, the holy sites and Madinah, with crowd levels in the app.</string>
     <string name="more_title">More services</string>
@@ -41,4 +39,21 @@
     <string name="live_retry">Retry</string>
     <string name="live_error">The stream can\'t be played right now. Check your connection and retry.</string>
     <string name="live_needs_network">Live broadcast needs an internet connection.</string>
+    <string name="counters_title">Tawaf and Sa\'i counters</string>
+    <string name="tawaf">Tawaf</string>
+    <string name="sai">Sa\'i</string>
+    <string name="laps_of">%1$d / %2$d</string>
+    <string name="laps_remaining">Laps remaining: %1$d</string>
+    <string name="laps_done">All seven laps are complete</string>
+    <string name="safa_to_marwa">Safa to Marwa</string>
+    <string name="marwa_to_safa">Marwa to Safa</string>
+    <string name="record_lap">Record lap</string>
+    <string name="undo">Undo</string>
+    <string name="reset">Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="vibrate">Vibrate on record</string>
+    <string name="reset_title">Reset the counter?</string>
+    <string name="reset_body">This counter will go back to zero.</string>
+    <string name="tawaf_note">Record each lap after you finish it.</string>
+    <string name="sai_note">Safa to Marwa is one lap, the way back is another, and the seventh ends at Marwa.</string>
 </resources>

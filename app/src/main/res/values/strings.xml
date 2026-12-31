@@ -28,8 +28,6 @@
     <string name="home_status">التأسيس التقني — الوظائف قيد البناء</string>
     <string name="trip_title">رحلتي</string>
     <string name="trip_body">اجمع تفاصيل الرحلة والطيران والفنادق والتنقلات في مكان واحد.</string>
-    <string name="rituals_title">دليل المناسك</string>
-    <string name="rituals_body">خطوات الحج والعمرة والعدادات ستعمل محليًا دون الحاجة إلى اتصال.</string>
     <string name="maps_title">الخرائط والخدمات</string>
     <string name="maps_body">خرائط مكة والمشاعر والمدينة ومستويات الكثافة داخل التطبيق.</string>
     <string name="more_title">المزيد من الخدمات</string>
@@ -41,4 +39,21 @@
     <string name="live_retry">إعادة المحاولة</string>
     <string name="live_error">تعذر تشغيل البث حالياً. تحقق من الاتصال ثم أعد المحاولة.</string>
     <string name="live_needs_network">البث يحتاج إلى اتصال بالإنترنت.</string>
+    <string name="counters_title">عداد الطواف والسعي</string>
+    <string name="tawaf">الطواف</string>
+    <string name="sai">السعي</string>
+    <string name="laps_of">%1$d / %2$d</string>
+    <string name="laps_remaining">الأشواط المتبقية: %1$d</string>
+    <string name="laps_done">اكتملت الأشواط السبعة</string>
+    <string name="safa_to_marwa">من الصفا إلى المروة</string>
+    <string name="marwa_to_safa">من المروة إلى الصفا</string>
+    <string name="record_lap">سجّل شوطاً</string>
+    <string name="undo">تراجع</string>
+    <string name="reset">تصفير</string>
+    <string name="cancel">إلغاء</string>
+    <string name="vibrate">الاهتزاز عند التسجيل</string>
+    <string name="reset_title">تصفير العداد؟</string>
+    <string name="reset_body">سيعود عدد الأشواط في هذا العداد إلى صفر.</string>
+    <string name="tawaf_note">سجّل الشوط بعد إتمامه.</string>
+    <string name="sai_note">من الصفا إلى المروة شوط، والعودة شوط ثانٍ، وينتهي الشوط السابع عند المروة.</string>
 </resources>

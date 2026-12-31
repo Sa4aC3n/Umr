@@ -82,3 +82,10 @@ Implementation notes:
 5. Local persistence foundation is added only after CI is green and dependency versions are verified.
 6. No unlicensed religious text or map data is bundled.
 7. CI status and unresolved external permissions are documented honestly.
+
+## Next slice: ritual counters
+
+- Separate Tawaf and Sa'i counters (0 to 7) with undo, confirmed reset, optional vibration and Sa'i direction.
+- Saved locally with Preferences DataStore. Room is deferred until structured trip data is added.
+- Unit tests cover the counter rules; CI runs them on each build.
+- Not yet tested on a device. Religious review of the on-screen explanations is pending.

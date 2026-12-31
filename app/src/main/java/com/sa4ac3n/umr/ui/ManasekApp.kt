@@ -92,11 +92,7 @@ fun ManasekApp() {
                     description = stringResource(R.string.trip_body),
                     contentPadding = innerPadding
                 )
-                AppDestination.RITUALS -> PlaceholderScreen(
-                    title = stringResource(R.string.rituals_title),
-                    description = stringResource(R.string.rituals_body),
-                    contentPadding = innerPadding
-                )
+                AppDestination.RITUALS -> RitualsScreen(contentPadding = innerPadding)
                 AppDestination.MAPS -> PlaceholderScreen(
                     title = stringResource(R.string.maps_title),
                     description = stringResource(R.string.maps_body),

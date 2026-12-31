@@ -39,4 +39,4 @@ jobs:
           gradle --version
 
       - name: Assemble debug APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
