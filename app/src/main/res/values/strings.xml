@@ -1,4 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <bool name="is_rtl">true</bool>
     <string name="app_name">مناسك</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_rituals">المناسك</string>
+    <string name="nav_maps">الخريطة</string>
+    <string name="nav_media">المرئيات</string>
+    <string name="nav_more">المزيد</string>
+    <string name="home_subtitle">رفيق رحلتك إلى الحرمين</string>
+    <string name="logo_letter">م</string>
+    <string name="hero_title">رحلة مباركة</string>
+    <string name="hero_body">خطط لرحلتك، وتابع مناسكك، واحتفظ بدليلك معك حتى دون اتصال بالإنترنت.</string>
+    <string name="hero_action">ابدأ إعداد رحلتك</string>
+    <string name="home_section">رفيق المناسك</string>
+    <string name="card_live_title">البث المباشر</string>
+    <string name="card_live_body">قناتا القرآن الكريم من مكة المكرمة والسنة النبوية من المدينة المنورة.</string>
+    <string name="card_live_action">شاهد الآن</string>
+    <string name="card_rituals_title">دليل الحج والعمرة</string>
+    <string name="card_rituals_body">خطوات المناسك، المتابعة، وعدادا الطواف والسعي.</string>
+    <string name="card_rituals_action">استكشف المناسك</string>
+    <string name="card_maps_title">الخرائط وحالة الحرمين</string>
+    <string name="card_maps_body">خريطة داخل التطبيق وخدمات مكة والمدينة ومؤشرات الازدحام عند توفر مصدر موثوق.</string>
+    <string name="card_maps_action">افتح الخريطة</string>
+    <string name="card_trip_title">تفاصيل رحلتك</string>
+    <string name="card_trip_body">الطيران، الفنادق، التنقلات، وقائمة تجهيزات السفر.</string>
+    <string name="card_trip_action">إدارة الرحلة</string>
+    <string name="home_status">التأسيس التقني — الوظائف قيد البناء</string>
+    <string name="trip_title">رحلتي</string>
+    <string name="trip_body">اجمع تفاصيل الرحلة والطيران والفنادق والتنقلات في مكان واحد.</string>
+    <string name="rituals_title">دليل المناسك</string>
+    <string name="rituals_body">خطوات الحج والعمرة والعدادات ستعمل محليًا دون الحاجة إلى اتصال.</string>
+    <string name="maps_title">الخرائط والخدمات</string>
+    <string name="maps_body">خرائط مكة والمشاعر والمدينة ومستويات الكثافة داخل التطبيق.</string>
+    <string name="more_title">المزيد من الخدمات</string>
+    <string name="more_body">المكتبة الشرعية والمساعدة الرسمية والإعدادات.</string>
+    <string name="placeholder_note">هذه شاشة داخلية مبدئية، وسيتم تنفيذ وظائفها في مراحل التطوير التالية.</string>
+    <string name="channel_makkah">مكة المكرمة</string>
+    <string name="channel_madinah">المدينة المنورة</string>
+    <string name="live_play">تشغيل البث</string>
+    <string name="live_retry">إعادة المحاولة</string>
+    <string name="live_error">تعذر تشغيل البث حالياً. تحقق من الاتصال ثم أعد المحاولة.</string>
+    <string name="live_needs_network">البث يحتاج إلى اتصال بالإنترنت.</string>
 </resources>

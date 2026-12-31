@@ -32,20 +32,19 @@ This does not waive third-party rights or create access to private feeds/APIs. E
 
 The app must provide an in-app player UI (Media3/ExoPlayer is the Android implementation candidate), not send users to another app as the normal playback path.
 
-Candidate streams supplied by the project owner for technical compatibility testing:
+**Owner decision, 31 December 2026:** the app plays these HLS streams in its built-in player. This replaces the earlier restriction to technical testing only.
 
 - Makkah Quran channel (primary): `http://m.live.net.sa:1935/live/quran/playlist.m3u8`
 - Makkah Quran channel (backup): `https://cdn-globecast.akamaized.net/live/eds/saudi_quran/hls_roku/index.m3u8`
 - Madinah Sunnah channel (primary): `http://m.live.net.sa:1935/live/sunnah/playlist.m3u8`
 - Madinah Sunnah channel (backup): `https://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/index.m3u8`
 
-Important controls:
+Implementation notes:
 
-- These are candidate URLs, not proof of ownership, availability, stability, or redistribution rights.
-- Do not embed them in a production release or enable playback for public users until the provider, terms, and permission for in-app playback/redistribution are verified.
-- Technical testing, if performed, must be isolated from production configuration and must not bypass authentication, geo-restrictions, DRM, or access controls.
-- The primary URLs use HTTP. Do not enable cleartext traffic globally. If an authorized source requires HTTP, use a narrowly scoped network security configuration only after security and rights review.
-- Fallback is allowed only between approved sources. Record health-check time and never claim a stream is live merely because a URL is configured.
+- No written permission for in-app playback is documented as of this date.
+- Cleartext HTTP is allowed only for `m.live.net.sa`.
+- The backup URL is tried when the primary fails. Playback starts only on user action.
+- The streams have not yet been verified on a device.
 
 ## Haram crowd levels
 
@@ -81,5 +80,5 @@ Important controls:
 3. Theme and reusable UI tokens are centralized.
 4. Navigation skeleton and feature placeholders are internal app destinations.
 5. Local persistence foundation is added only after CI is green and dependency versions are verified.
-6. No unlicensed religious text, map data, or live media is bundled.
+6. No unlicensed religious text or map data is bundled.
 7. CI status and unresolved external permissions are documented honestly.

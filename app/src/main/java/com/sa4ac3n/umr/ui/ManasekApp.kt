@@ -23,9 +23,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.booleanResource
+import androidx.compose.ui.res.stringResource
+import com.sa4ac3n.umr.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,19 +41,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
-private enum class AppDestination(val title: String, val shortLabel: String) {
-    HOME("الرئيسية", "الرئيسية"),
-    TRIP("رحلتي", "رحلتي"),
-    RITUALS("المناسك", "المناسك"),
-    MAPS("الخريطة", "الخريطة"),
-    MORE("المزيد", "المزيد")
+private enum class AppDestination(@StringRes val label: Int, val inBottomBar: Boolean = true) {
+    HOME(R.string.nav_home),
+    RITUALS(R.string.nav_rituals),
+    MAPS(R.string.nav_maps),
+    MEDIA(R.string.nav_media),
+    MORE(R.string.nav_more),
+    TRIP(R.string.trip_title, inBottomBar = false)
 }
 
 @Composable
 fun ManasekApp() {
-    var selectedDestination by remember { mutableStateOf(AppDestination.HOME) }
+    var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    val direction = if (booleanResource(R.bool.is_rtl)) LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(LocalLayoutDirection provides direction) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
@@ -56,18 +63,19 @@ fun ManasekApp() {
                     containerColor = MaterialTheme.colorScheme.surface,
                     tonalElevation = 4.dp
                 ) {
-                    AppDestination.entries.forEach { destination ->
+                    AppDestination.entries.filter { it.inBottomBar }.forEach { destination ->
+                        val label = stringResource(destination.label)
                         NavigationBarItem(
                             selected = selectedDestination == destination,
                             onClick = { selectedDestination = destination },
                             icon = {
                                 Text(
-                                    text = destination.shortLabel.take(1),
+                                    text = label.take(1),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold
                                 )
                             },
-                            label = { Text(destination.shortLabel) },
+                            label = { Text(label) },
                             alwaysShowLabel = true
                         )
                     }
@@ -80,20 +88,25 @@ fun ManasekApp() {
                     onOpenDestination = { selectedDestination = it }
                 )
                 AppDestination.TRIP -> PlaceholderScreen(
-                    title = "رحلتي",
-                    description = "اجمع تفاصيل الرحلة والطيران والفنادق والتنقلات في مكان واحد."
+                    title = stringResource(R.string.trip_title),
+                    description = stringResource(R.string.trip_body),
+                    contentPadding = innerPadding
                 )
                 AppDestination.RITUALS -> PlaceholderScreen(
-                    title = "دليل المناسك",
-                    description = "خطوات الحج والعمرة والعدادات ستعمل محليًا دون الحاجة إلى اتصال."
+                    title = stringResource(R.string.rituals_title),
+                    description = stringResource(R.string.rituals_body),
+                    contentPadding = innerPadding
                 )
                 AppDestination.MAPS -> PlaceholderScreen(
-                    title = "الخرائط والخدمات",
-                    description = "خرائط مكة والمشاعر والمدينة ومستويات الكثافة داخل التطبيق."
+                    title = stringResource(R.string.maps_title),
+                    description = stringResource(R.string.maps_body),
+                    contentPadding = innerPadding
                 )
+                AppDestination.MEDIA -> LiveScreen(contentPadding = innerPadding)
                 AppDestination.MORE -> PlaceholderScreen(
-                    title = "المزيد من الخدمات",
-                    description = "المكتبة الشرعية والمساعدة الرسمية والإعدادات."
+                    title = stringResource(R.string.more_title),
+                    description = stringResource(R.string.more_body),
+                    contentPadding = innerPadding
                 )
             }
         }
@@ -120,13 +133,13 @@ private fun HomeFoundation(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "مناسك",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "رفيق رحلتك إلى الحرمين",
+                    text = stringResource(R.string.home_subtitle),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -140,7 +153,7 @@ private fun HomeFoundation(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "م",
+                        text = stringResource(R.string.logo_letter),
                         color = Color(0xFF176B52),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
@@ -159,13 +172,13 @@ private fun HomeFoundation(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "رحلة مباركة",
+                    text = stringResource(R.string.hero_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "خطط لرحلتك، وتابع مناسكك، واحتفظ بدليلك معك حتى دون اتصال بالإنترنت.",
+                    text = stringResource(R.string.hero_body),
                     style = MaterialTheme.typography.bodyLarge,
                     color = Color.White.copy(alpha = 0.92f)
                 )
@@ -175,7 +188,7 @@ private fun HomeFoundation(
                     onClick = { onOpenDestination(AppDestination.TRIP) }
                 ) {
                     Text(
-                        text = "ابدأ إعداد رحلتك",
+                        text = stringResource(R.string.hero_action),
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 11.dp),
                         color = Color(0xFF473719),
                         fontWeight = FontWeight.SemiBold
@@ -185,7 +198,7 @@ private fun HomeFoundation(
         }
 
         Text(
-            text = "رفيق المناسك",
+            text = stringResource(R.string.home_section),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
@@ -193,27 +206,33 @@ private fun HomeFoundation(
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FeatureCard(
-                title = "دليل الحج والعمرة",
-                description = "خطوات المناسك، المتابعة، وعدادا الطواف والسعي.",
-                actionLabel = "استكشف المناسك",
+                title = stringResource(R.string.card_live_title),
+                description = stringResource(R.string.card_live_body),
+                actionLabel = stringResource(R.string.card_live_action),
+                onClick = { onOpenDestination(AppDestination.MEDIA) }
+            )
+            FeatureCard(
+                title = stringResource(R.string.card_rituals_title),
+                description = stringResource(R.string.card_rituals_body),
+                actionLabel = stringResource(R.string.card_rituals_action),
                 onClick = { onOpenDestination(AppDestination.RITUALS) }
             )
             FeatureCard(
-                title = "الخرائط وحالة الحرمين",
-                description = "خريطة داخل التطبيق وخدمات مكة والمدينة ومؤشرات الازدحام عند توفر مصدر موثوق.",
-                actionLabel = "افتح الخريطة",
+                title = stringResource(R.string.card_maps_title),
+                description = stringResource(R.string.card_maps_body),
+                actionLabel = stringResource(R.string.card_maps_action),
                 onClick = { onOpenDestination(AppDestination.MAPS) }
             )
             FeatureCard(
-                title = "تفاصيل رحلتك",
-                description = "الطيران، الفنادق، التنقلات، وقائمة تجهيزات السفر.",
-                actionLabel = "إدارة الرحلة",
+                title = stringResource(R.string.card_trip_title),
+                description = stringResource(R.string.card_trip_body),
+                actionLabel = stringResource(R.string.card_trip_action),
                 onClick = { onOpenDestination(AppDestination.TRIP) }
             )
         }
 
         Text(
-            text = "التأسيس التقني — الوظائف قيد البناء",
+            text = stringResource(R.string.home_status),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.fillMaxWidth(),
@@ -262,10 +281,11 @@ private fun FeatureCard(
 }
 
 @Composable
-private fun PlaceholderScreen(title: String, description: String) {
+private fun PlaceholderScreen(title: String, description: String, contentPadding: PaddingValues) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .padding(contentPadding)
             .padding(horizontal = 24.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -288,7 +308,7 @@ private fun PlaceholderScreen(title: String, description: String) {
             )
         }
         Text(
-            text = "هذه شاشة داخلية مبدئية، وسيتم تنفيذ وظائفها في مراحل التطوير التالية.",
+            text = stringResource(R.string.placeholder_note),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

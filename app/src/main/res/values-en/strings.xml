@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="is_rtl">false</bool>
+    <string name="app_name">Manasek</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_rituals">Rituals</string>
+    <string name="nav_maps">Map</string>
+    <string name="nav_media">Media</string>
+    <string name="nav_more">More</string>
+    <string name="home_subtitle">Your companion to the Two Holy Mosques</string>
+    <string name="logo_letter">M</string>
+    <string name="hero_title">A blessed journey</string>
+    <string name="hero_body">Plan your trip, follow your rituals, and keep your guide with you, even offline.</string>
+    <string name="hero_action">Set up your trip</string>
+    <string name="home_section">Pilgrimage companion</string>
+    <string name="card_live_title">Live broadcast</string>
+    <string name="card_live_body">Quran channel from Makkah and Sunnah channel from Madinah.</string>
+    <string name="card_live_action">Watch now</string>
+    <string name="card_rituals_title">Hajj and Umrah guide</string>
+    <string name="card_rituals_body">Ritual steps, progress, and Tawaf and Sa\'i counters.</string>
+    <string name="card_rituals_action">Explore rituals</string>
+    <string name="card_maps_title">Maps and crowd status</string>
+    <string name="card_maps_body">In-app map, Makkah and Madinah services, and crowd levels when a trusted source is available.</string>
+    <string name="card_maps_action">Open map</string>
+    <string name="card_trip_title">Your trip</string>
+    <string name="card_trip_body">Flights, hotels, transfers, and packing list.</string>
+    <string name="card_trip_action">Manage trip</string>
+    <string name="home_status">Foundation stage — features in progress</string>
+    <string name="trip_title">My trip</string>
+    <string name="trip_body">Keep your flights, hotels and transfers in one place.</string>
+    <string name="rituals_title">Ritual guide</string>
+    <string name="rituals_body">Hajj and Umrah steps and counters will work offline.</string>
+    <string name="maps_title">Maps and services</string>
+    <string name="maps_body">Maps of Makkah, the holy sites and Madinah, with crowd levels in the app.</string>
+    <string name="more_title">More services</string>
+    <string name="more_body">Religious library, official help and settings.</string>
+    <string name="placeholder_note">This is a placeholder screen. Its features come in later stages.</string>
+    <string name="channel_makkah">Makkah</string>
+    <string name="channel_madinah">Madinah</string>
+    <string name="live_play">Play</string>
+    <string name="live_retry">Retry</string>
+    <string name="live_error">The stream can\'t be played right now. Check your connection and retry.</string>
+    <string name="live_needs_network">Live broadcast needs an internet connection.</string>
+</resources>
