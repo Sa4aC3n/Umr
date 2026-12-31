@@ -76,7 +76,7 @@ Important controls:
 
 ## Definition of done for this foundation slice
 
-1. CI can install the Android SDK and run a debug build successfully.
+1. CI can install the Android SDK (API 36 baseline) and run a debug build successfully.
 2. App opens to a native Arabic RTL foundation screen.
 3. Theme and reusable UI tokens are centralized.
 4. Navigation skeleton and feature placeholders are internal app destinations.
