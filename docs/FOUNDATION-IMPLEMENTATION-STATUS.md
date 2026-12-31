@@ -95,3 +95,9 @@ Implementation notes:
 - Built-in and custom items by category, quantity, four statuses and packed progress, saved locally.
 - Not yet done: separate lists by traveller type, ihram restriction notes, flights, hotels, transfers, timeline and PDF export.
 - Unit tests pass in CI; not yet tested on a device.
+
+## Umrah guide
+
+- Eleven steps with saved progress, in the rituals tab. Wording is summarized; no book text is bundled.
+- References: Ibn Baz, "Sifat al-Umrah" booklet; Ibn Uthaymin, "Sifat al-Hajj wal-Umrah"; the owner's own step list.
+- Pending: review by a qualified person, per-step page references, and checking the other supplied books.

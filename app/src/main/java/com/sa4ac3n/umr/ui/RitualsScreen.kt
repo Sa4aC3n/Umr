@@ -54,6 +54,7 @@ fun RitualsScreen(contentPadding: PaddingValues) {
     val haptics = LocalHapticFeedback.current
     var type by rememberSaveable { mutableStateOf(CounterType.TAWAF) }
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    var showGuide by rememberSaveable { mutableStateOf(true) }
 
     // Keep the screen awake while the counter is open.
     val view = LocalView.current
@@ -71,6 +72,22 @@ fun RitualsScreen(contentPadding: PaddingValues) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilterChip(
+                selected = showGuide,
+                onClick = { showGuide = true },
+                label = { Text(stringResource(R.string.guide_title)) }
+            )
+            FilterChip(
+                selected = !showGuide,
+                onClick = { showGuide = false },
+                label = { Text(stringResource(R.string.counters_tab)) }
+            )
+        }
+        if (showGuide) {
+            UmrahGuide()
+            return@Column
+        }
         Text(
             text = stringResource(R.string.counters_title),
             style = MaterialTheme.typography.headlineMedium,
