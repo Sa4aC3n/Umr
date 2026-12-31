@@ -9,6 +9,7 @@
 - [مواصفات المنتج وتجربة الاستخدام](docs/SPEC-KIT.md)
 - [التصميم المعماري](docs/ARCHITECTURE.md)
 - [نتائج Phase 0 وخطة التأسيس التقني](docs/PHASE-0-FOUNDATION.md)
+- [حالة تنفيذ التأسيس والقرارات المؤجلة](docs/FOUNDATION-IMPLEMENTATION-STATUS.md)
 
 ## Android
 بدأ الهيكل الأولي لتطبيق Android باستخدام Kotlin وJetpack Compose وMaterial 3.
