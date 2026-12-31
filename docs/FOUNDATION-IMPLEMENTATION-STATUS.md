@@ -103,11 +103,11 @@ Implementation notes:
 
 ## Offline trip planner, timeline and PDF export (Room)
 
-- Added Room (`2.8.5` with KSP `2.3.16`) for structured offline trip persistence (`trips`, `flight_segments`, `stays`, `transfers`) with foreign keys and cascading deletes.
+- Added Room (`2.8.5` with KSP `2.3.16`) for structured offline trip persistence (`trips`, `flight_segments`, `stays`, `transfers`) with foreign keys, cascading deletes, `exportSchema = true`, committed v1 schema JSON under `app/schemas/`, and explicit `ALL_MIGRATIONS` hook (no destructive fallback).
 - Supports multiple trips (Umrah, Hajj, Ziyarah, Combined), Makkah-first / Madinah-first arrival order, active trip switching, archiving, flight segments (with miqat/flight disclaimer), hotel stays, transfers, and a chronological Timeline.
 - Offline A4 PDF itinerary generation via Android `PdfDocument` and manual sharing through `FileProvider` + Android Sharesheet (no account, no cloud upload).
 - Home screen now displays active trip status ("What should I do now?" / next timeline event) and local offline progress for guide, packing, and counters.
-- Unit tests cover chronological sorting, next-event resolution, and date parsing; not yet tested on a device.
+- Unit tests cover chronological sorting, next-event resolution, date parsing, and Room schema export guard; not yet tested on a device.
 
 ## Native Haram crowd status & offline map foundation
 
@@ -119,7 +119,8 @@ Implementation notes:
 ## Official agencies directory, Prayer & Qibla, and More hub
 
 - Replaced the More placeholder with a structured hub linking Trips, Packing, Official Help, Prayer & Qibla, Religious Library governance status, and Settings/Privacy/Sources.
-- **Official agencies directory (offline):** verified contacts and official sites from `docs/REQUIREMENTS.md` §3.9 (including PRH Answering the Questioners `8001222100`, `8001222400`, `8001111935`), category filter, search, `ACTION_DIAL` / copy / open-site actions, verification date (`2026-12-31`), and toll-free outside-KSA notice.
-- **Prayer times & Qibla (offline):** pure astronomical Umm al-Qura calculator (Standard & Hanafi Asr), preset cities with explicit method and timezone attribution, spherical Qibla bearing & distance, and device compass sensor dial with calibration disclaimer (zero extra permissions).
+- **Official agencies directory (offline):** contacts and official sites taken from `docs/REQUIREMENTS.md` §3.9 (including PRH Answering the Questioners `8001222100`, `8001222400`, `8001111935`), category filter, search, `ACTION_DIAL` / copy / open-site actions, and toll-free outside-KSA notice. **Pending:** live dial/URL verification of each agency entry before public release.
+- **Prayer times & Qibla (offline):** pure astronomical calculator using dynamic IANA timezones (automatic DST for Cairo, London, etc.), regional default calculation methods (Umm al-Qura with automatic/toggleable +120 min Ramadan Isha for KSA, Egyptian General Authority of Survey for Cairo, Muslim World League for London/Istanbul with high-latitude summer fallback, and SE Asia for Jakarta/Kuala Lumpur), Standard & Hanafi Asr, spherical Qibla bearing & distance, and device compass sensor dial with calibration disclaimer (zero extra permissions).
+- **CI APK artifact:** `.github/workflows/android-build.yml` uploads `app-debug.apk` as `manasek-debug-apk` on every build for direct testing on a physical Android phone.
 - **Religious library governance & accessibility settings:** transparent status screen confirming Quran (awaiting KSU Ayat / licensed asset approval) and Hadith (explicitly deferred pending Dorar written API permission) with zero unlicensed text bundled; DataStore-backed font scaling (`1.0x`, `1.15x`, `1.3x`) and high-contrast mode.
-- Unit tests cover official directory integrity/filtering and prayer/Qibla calculations; not yet tested on a device.
+- Unit tests cover official directory integrity/filtering, DST/regional prayer methods, Ramadan Isha rule, and Qibla calculations; not yet tested on a device.

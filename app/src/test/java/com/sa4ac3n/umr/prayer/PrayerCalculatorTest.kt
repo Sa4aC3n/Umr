@@ -1,30 +1,27 @@
 package com.sa4ac3n.umr.prayer
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrayerCalculatorTest {
     @Test
-    fun makkahWinterPrayerTimesAreOrderedAndRealistic() {
-        val times = PrayerCalculator.calculate(
-            year = 2026,
-            month = 12,
-            day = 31,
-            latitude = 21.4225,
-            longitude = 39.8262,
-            utcOffsetHours = 3.0
-        )
+    fun makkahWinterPrayerTimesAreOrderedAndUse90MinIshaOutsideRamadan() {
+        val makkah = presetPrayerCities.first { it.id == "makkah" }
+        val times = PrayerCalculator.calculateForCity(makkah, 2026, 12, 31)
+
+        assertEquals(CalculationMethod.UMM_AL_QURA, times.method)
+        assertEquals(3.0, times.utcOffsetHours, 0.001)
+        assertFalse(times.isRamadanRuleApplied)
+
         assertTrue(times.fajrMinutes < times.sunriseMinutes)
         assertTrue(times.sunriseMinutes < times.dhuhrMinutes)
         assertTrue(times.dhuhrMinutes < times.asrMinutes)
         assertTrue(times.asrMinutes < times.maghribMinutes)
         assertTrue(times.maghribMinutes < times.ishaMinutes)
 
-        // Umm al-Qura convention: Isha is 90 minutes after Maghrib.
         assertEquals(90, times.ishaMinutes - times.maghribMinutes)
-
-        // Makkah on Dec 31: Fajr ~05:38, Sunrise ~06:57, Dhuhr ~12:24, Maghrib ~17:48.
         assertTrue(times.fajrMinutes in (5 * 60 + 25)..(5 * 60 + 50))
         assertTrue(times.sunriseMinutes in (6 * 60 + 45)..(7 * 60 + 10))
         assertTrue(times.dhuhrMinutes in (12 * 60 + 15)..(12 * 60 + 35))
@@ -32,55 +29,82 @@ class PrayerCalculatorTest {
     }
 
     @Test
+    fun ummAlQuraUses120MinutesAfterMaghribInRamadan() {
+        val makkah = presetPrayerCities.first { it.id == "makkah" }
+        // Mid-Ramadan 1447 AH (March 5, 2026)
+        assertTrue(PrayerCalculator.isEstimatedRamadan(2026, 3, 5))
+        assertFalse(PrayerCalculator.isEstimatedRamadan(2026, 12, 31))
+
+        val ramadanTimes = PrayerCalculator.calculateForCity(makkah, 2026, 3, 5)
+        assertTrue(ramadanTimes.isRamadanRuleApplied)
+        assertEquals(120, ramadanTimes.ishaMinutes - ramadanTimes.maghribMinutes)
+
+        // Manual override works regardless of Gregorian date.
+        val forcedNonRamadan = PrayerCalculator.calculateForCity(makkah, 2026, 3, 5, isRamadan = false)
+        assertFalse(forcedNonRamadan.isRamadanRuleApplied)
+        assertEquals(90, forcedNonRamadan.ishaMinutes - forcedNonRamadan.maghribMinutes)
+    }
+
+    @Test
+    fun cairoUsesEgyptianMethodAndAdjustsForSummerDst() {
+        val cairo = presetPrayerCities.first { it.id == "cairo" }
+        assertEquals(CalculationMethod.EGYPTIAN, cairo.defaultMethod)
+
+        val winter = PrayerCalculator.calculateForCity(cairo, 2026, 1, 15)
+        val summer = PrayerCalculator.calculateForCity(cairo, 2026, 7, 15)
+
+        assertEquals(2.0, winter.utcOffsetHours, 0.001)
+        assertEquals(3.0, summer.utcOffsetHours, 0.001)
+        assertEquals(CalculationMethod.EGYPTIAN, winter.method)
+
+        // Under DST (UTC+3), Cairo Dhuhr in mid-July is ~13:01, not ~12:01.
+        assertTrue(summer.dhuhrMinutes in (12 * 60 + 50)..(13 * 60 + 15))
+        // In winter (UTC+2), Cairo Dhuhr in mid-January is ~12:05.
+        assertTrue(winter.dhuhrMinutes in (11 * 60 + 55)..(12 * 60 + 15))
+        // Egyptian Isha is 17.5° depression (~75-85 min after Maghrib in winter), not fixed 90 min.
+        assertTrue(winter.ishaMinutes - winter.maghribMinutes in 70..86)
+    }
+
+    @Test
+    fun londonAdjustsForBstAndHandlesHighLatitudeSummer() {
+        val london = presetPrayerCities.first { it.id == "london" }
+        assertEquals(CalculationMethod.MWL, london.defaultMethod)
+
+        val winter = PrayerCalculator.calculateForCity(london, 2026, 1, 15)
+        val summer = PrayerCalculator.calculateForCity(london, 2026, 6, 21)
+
+        assertEquals(0.0, winter.utcOffsetHours, 0.001)
+        assertEquals(1.0, summer.utcOffsetHours, 0.001)
+
+        // Mid-June in London (BST): sunrise ~04:43, Dhuhr ~13:03, Maghrib ~21:21,
+        // and high-latitude fallback keeps Fajr/Isha ordered and reasonable.
+        assertTrue(summer.dhuhrMinutes in (12 * 60 + 50)..(13 * 60 + 15))
+        assertTrue(summer.fajrMinutes < summer.sunriseMinutes)
+        assertTrue(summer.maghribMinutes < summer.ishaMinutes)
+        assertTrue(summer.fajrMinutes in (1 * 60 + 30)..(3 * 60 + 30))
+    }
+
+    @Test
     fun hanafiAsrIsLaterThanStandardAsr() {
-        val standard = PrayerCalculator.calculate(2026, 6, 15, 24.4672, 39.6111, 3.0, AsrSchool.STANDARD)
-        val hanafi = PrayerCalculator.calculate(2026, 6, 15, 24.4672, 39.6111, 3.0, AsrSchool.HANAFI)
+        val madinah = presetPrayerCities.first { it.id == "madinah" }
+        val standard = PrayerCalculator.calculateForCity(madinah, 2026, 6, 15, asrSchool = AsrSchool.STANDARD)
+        val hanafi = PrayerCalculator.calculateForCity(madinah, 2026, 6, 15, asrSchool = AsrSchool.HANAFI)
         assertTrue(hanafi.asrMinutes > standard.asrMinutes + 30)
     }
 
     @Test
-    fun qiblaBearingsMatchKnownCities() {
-        // Cairo -> ~136° (SE)
+    fun qiblaBearingsAndUtcFormattingAreAccurate() {
         assertEquals(136.0, PrayerCalculator.qiblaBearingDegrees(30.0444, 31.2357), 2.0)
-        // Madinah -> ~176° (nearly due South)
         assertEquals(176.0, PrayerCalculator.qiblaBearingDegrees(24.4672, 39.6111), 2.0)
-        // Jakarta -> ~295° (WNW)
         assertEquals(295.0, PrayerCalculator.qiblaBearingDegrees(-6.2088, 106.8456), 2.0)
-        // London -> ~119° (ESE)
         assertEquals(119.0, PrayerCalculator.qiblaBearingDegrees(51.5072, -0.1276), 2.0)
 
-        // Distance from Madinah to Makkah is ~339 km straight-line.
         val dist = PrayerCalculator.distanceToKaabaKm(24.4672, 39.6111)
         assertTrue(dist in 325.0..355.0)
-    }
 
-    @Test
-    fun formatsMinutesProperly() {
+        assertEquals("UTC+2", PrayerCalculator.formatUtcOffset(2.0))
+        assertEquals("UTC+5:30", PrayerCalculator.formatUtcOffset(5.5))
         assertEquals("05:09", PrayerCalculator.formatMinutes(5 * 60 + 9))
         assertEquals("00:00", PrayerCalculator.formatMinutes(1440))
-    }
-
-    @Test
-    fun cairoOffsetFollowsDaylightSavingTime() {
-        val cairo = presetPrayerCities.first { it.id == "cairo" }
-        assertEquals(2.0, cairo.utcOffsetHours(2026, 1, 15), 0.0)
-        assertEquals(3.0, cairo.utcOffsetHours(2026, 7, 15), 0.0)
-        val london = presetPrayerCities.first { it.id == "london" }
-        assertEquals(1.0, london.utcOffsetHours(2026, 7, 15), 0.0)
-    }
-
-    @Test
-    fun ishaIsTwoHoursAfterMaghribInRamadan() {
-        val times = PrayerCalculator.calculate(2027, 2, 15, 21.4225, 39.8262, 3.0, isRamadan = true)
-        assertEquals(120, times.ishaMinutes - times.maghribMinutes)
-    }
-
-    @Test
-    fun egyptianMethodHasEarlierFajrThanUmmAlQura() {
-        val ummAlQura = PrayerCalculator.calculate(2026, 1, 15, 30.0444, 31.2357, 2.0)
-        val egyptian = PrayerCalculator.calculate(
-            2026, 1, 15, 30.0444, 31.2357, 2.0, method = PrayerMethod.EGYPTIAN
-        )
-        assertTrue(egyptian.fajrMinutes < ummAlQura.fajrMinutes)
     }
 }

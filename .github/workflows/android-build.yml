@@ -57,3 +57,11 @@ jobs:
           name: room-schemas
           path: app/schemas
           if-no-files-found: error
+
+      - name: Upload unit test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests/testDebugUnitTest/
+          retention-days: 14

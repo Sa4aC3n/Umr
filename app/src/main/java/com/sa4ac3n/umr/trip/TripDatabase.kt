@@ -11,6 +11,7 @@ import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import kotlinx.coroutines.flow.Flow
 
 class TripTypeConverters {
@@ -86,6 +87,13 @@ interface TripDao {
     suspend fun deleteTransferById(transferId: String)
 }
 
+/**
+ * Local Room database for structured offline trip data.
+ *
+ * Schema rule: [exportSchema] must remain `true`, exported JSON snapshots under `app/schemas/`
+ * must be committed, and any future version bump must register an explicit [Migration] in
+ * [ALL_MIGRATIONS] instead of using destructive fallback so saved trips are never lost.
+ */
 @Database(
     entities = [
         TripEntity::class,
@@ -101,6 +109,11 @@ abstract class ManasekDatabase : RoomDatabase() {
     abstract fun tripDao(): TripDao
 
     companion object {
+        const val SCHEMA_VERSION = 1
+
+        /** Register every forward schema migration here when bumping [SCHEMA_VERSION]. */
+        val ALL_MIGRATIONS: Array<Migration> = emptyArray()
+
         @Volatile
         private var instance: ManasekDatabase? = null
 
@@ -110,7 +123,10 @@ abstract class ManasekDatabase : RoomDatabase() {
                     context.applicationContext,
                     ManasekDatabase::class.java,
                     "manasek_local.db"
-                ).build().also { instance = it }
+                )
+                    .addMigrations(*ALL_MIGRATIONS)
+                    .build()
+                    .also { instance = it }
             }
         }
     }

@@ -5,6 +5,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.icu.util.IslamicCalendar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,12 +47,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sa4ac3n.umr.R
 import com.sa4ac3n.umr.prayer.AsrSchool
+import com.sa4ac3n.umr.prayer.CalculationMethod
 import com.sa4ac3n.umr.prayer.PrayerCalculator
-import com.sa4ac3n.umr.prayer.PrayerMethod
 import com.sa4ac3n.umr.prayer.presetPrayerCities
-import android.icu.util.IslamicCalendar
 import java.util.Calendar
-import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.roundToInt
 
@@ -61,29 +61,41 @@ fun PrayerScreen(
 ) {
     val context = LocalContext.current
     var selectedCityId by rememberSaveable { mutableStateOf(presetPrayerCities.first().id) }
-    var asrSchool by rememberSaveable { mutableStateOf(AsrSchool.STANDARD) }
     val city = remember(selectedCityId) {
         presetPrayerCities.firstOrNull { it.id == selectedCityId } ?: presetPrayerCities.first()
     }
+    var method by rememberSaveable(city.id) { mutableStateOf(city.defaultMethod) }
+    var asrSchool by rememberSaveable { mutableStateOf(AsrSchool.STANDARD) }
 
-    // The date is read in the selected city, not on the phone's clock.
-    val today = remember(city) { Calendar.getInstance(TimeZone.getTimeZone(city.zoneId)) }
-    val year = today.get(Calendar.YEAR)
-    val month = today.get(Calendar.MONTH) + 1
-    val day = today.get(Calendar.DAY_OF_MONTH)
-    val utcOffset = city.utcOffsetHours(year, month, day)
-    val times = remember(city, asrSchool, year, month, day) {
-        PrayerCalculator.calculate(
+    // Evaluate the current calendar date in the selected city's own IANA timezone.
+    val cityDate = remember(city.timeZoneId) {
+        Calendar.getInstance(TimeZone.getTimeZone(city.timeZoneId))
+    }
+    val year = cityDate.get(Calendar.YEAR)
+    val month = cityDate.get(Calendar.MONTH) + 1
+    val day = cityDate.get(Calendar.DAY_OF_MONTH)
+    val estimatedRamadan = remember(cityDate) {
+        val hijri = IslamicCalendar().apply {
+            calculationType = IslamicCalendar.CalculationType.ISLAMIC_UMALQURA
+            timeInMillis = cityDate.timeInMillis
+        }
+        hijri.get(android.icu.util.Calendar.MONTH) == IslamicCalendar.RAMADAN
+    }
+    var isRamadan by rememberSaveable(year, month, day) { mutableStateOf(estimatedRamadan) }
+
+    val times = remember(city, year, month, day, method, asrSchool, isRamadan) {
+        PrayerCalculator.calculateForCity(
+            city = city,
             year = year,
             month = month,
             day = day,
-            latitude = city.latitude,
-            longitude = city.longitude,
-            utcOffsetHours = utcOffset,
+            method = method,
             asrSchool = asrSchool,
-            method = city.method,
-            isRamadan = isRamadan(today)
+            isRamadan = isRamadan
         )
+    }
+    val tzDisplay = remember(city.timeZoneId, times.utcOffsetHours) {
+        "${PrayerCalculator.formatUtcOffset(times.utcOffsetHours)} (${city.timeZoneId})"
     }
     val qiblaBearing = remember(city) {
         PrayerCalculator.qiblaBearingDegrees(city.latitude, city.longitude)
@@ -150,6 +162,18 @@ fun PrayerScreen(
                 )
             }
         }
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            CalculationMethod.entries.forEach { m ->
+                FilterChip(
+                    selected = method == m,
+                    onClick = { method = m },
+                    label = { Text(stringResource(m.labelRes)) }
+                )
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
                 selected = asrSchool == AsrSchool.STANDARD,
@@ -161,6 +185,29 @@ fun PrayerScreen(
                 onClick = { asrSchool = AsrSchool.HANAFI },
                 label = { Text(stringResource(R.string.prayer_asr_hanafi)) }
             )
+        }
+        if (method == CalculationMethod.UMM_AL_QURA) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.prayer_ramadan_toggle),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = stringResource(R.string.prayer_ramadan_sighting_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = isRamadan,
+                    onCheckedChange = { isRamadan = it }
+                )
+            }
         }
 
         Card(
@@ -178,15 +225,16 @@ fun PrayerScreen(
                 PrayerRow(stringResource(R.string.prayer_asr), PrayerCalculator.formatMinutes(times.asrMinutes))
                 PrayerRow(stringResource(R.string.prayer_maghrib), PrayerCalculator.formatMinutes(times.maghribMinutes))
                 PrayerRow(stringResource(R.string.prayer_isha), PrayerCalculator.formatMinutes(times.ishaMinutes))
+                val methodDetails = when (method) {
+                    CalculationMethod.UMM_AL_QURA -> stringResource(
+                        if (times.isRamadanRuleApplied) R.string.prayer_method_uaq_ramadan else R.string.prayer_method_uaq_regular
+                    )
+                    CalculationMethod.EGYPTIAN -> stringResource(R.string.prayer_method_egyptian_detail)
+                    CalculationMethod.MWL -> stringResource(R.string.prayer_method_mwl_detail)
+                    CalculationMethod.SE_ASIA -> stringResource(R.string.prayer_method_se_asia_detail)
+                }
                 Text(
-                    text = stringResource(
-                        if (city.method == PrayerMethod.EGYPTIAN) {
-                            R.string.prayer_method_egypt
-                        } else {
-                            R.string.prayer_method_meta
-                        },
-                        zoneLabel(city.zoneId, utcOffset)
-                    ),
+                    text = stringResource(R.string.prayer_method_meta, methodDetails, tzDisplay),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -241,17 +289,6 @@ fun PrayerScreen(
         }
     }
 }
-
-private fun isRamadan(date: Calendar): Boolean {
-    val hijri = IslamicCalendar().apply {
-        calculationType = IslamicCalendar.CalculationType.ISLAMIC_UMALQURA
-        timeInMillis = date.timeInMillis
-    }
-    return hijri.get(android.icu.util.Calendar.MONTH) == IslamicCalendar.RAMADAN
-}
-
-private fun zoneLabel(zoneId: String, offsetHours: Double): String =
-    "UTC%+.0f (%s)".format(Locale.US, offsetHours, zoneId)
 
 @Composable
 private fun PrayerRow(name: String, formattedTime: String) {
