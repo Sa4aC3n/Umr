@@ -15,7 +15,7 @@
 بدأ الهيكل الأولي لتطبيق Android باستخدام Kotlin وJetpack Compose وMaterial 3.
 - Module: app
 - Namespace / Application ID: com.sa4ac3n.umr
-- minSdk 24 / compileSdk 37 / targetSdk 36
+- minSdk 24 / compileSdk 36 / targetSdk 36
 - لم تُضف بعد أي تكاملات مباشرة للخرائط أو الازدحام أو البث.
 - ملف Gradle Wrapper properties محدد على Gradle 9.6.0؛ يلزم توفير ملفات wrapper التنفيذية أو فتح المشروع من Android Studio لتوليدها.
 
