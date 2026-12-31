@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -42,8 +43,10 @@ import com.sa4ac3n.umr.R
 import com.sa4ac3n.umr.packing.MAX_QUANTITY
 import com.sa4ac3n.umr.packing.PackingCategory
 import com.sa4ac3n.umr.packing.PackingItem
+import com.sa4ac3n.umr.packing.PackingProfile
 import com.sa4ac3n.umr.packing.PackingStatus
 import com.sa4ac3n.umr.packing.PackingStore
+import com.sa4ac3n.umr.packing.filterPackingByProfile
 import com.sa4ac3n.umr.packing.packingProgress
 import java.util.UUID
 import kotlinx.coroutines.launch
@@ -63,8 +66,13 @@ fun PackingScreen(contentPadding: PaddingValues) {
     val saved by store.items.collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     var adding by rememberSaveable { mutableStateOf(false) }
-    val items = saved ?: return
-    val (packed, wanted) = packingProgress(items)
+    var selectedProfile by rememberSaveable { mutableStateOf(PackingProfile.ALL) }
+    val allItems = saved ?: return
+    val visibleItems = remember(allItems, selectedProfile) {
+        filterPackingByProfile(allItems, selectedProfile)
+    }
+    val (packed, wanted) = packingProgress(visibleItems)
+    val remaining = (wanted - packed).coerceAtLeast(0)
 
     LazyColumn(
         modifier = Modifier
@@ -81,16 +89,50 @@ fun PackingScreen(contentPadding: PaddingValues) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(stringResource(R.string.packing_progress, packed, wanted))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PackingProfile.entries.forEach { profile ->
+                        FilterChip(
+                            selected = selectedProfile == profile,
+                            onClick = { selectedProfile = profile },
+                            label = { Text(stringResource(profile.label)) }
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(stringResource(R.string.packing_progress, packed, wanted))
+                    Text(
+                        text = stringResource(R.string.packing_remaining, remaining),
+                        color = MaterialTheme.colorScheme.secondary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
                 LinearProgressIndicator(
                     progress = { if (wanted == 0) 0f else packed / wanted.toFloat() },
                     modifier = Modifier.fillMaxWidth()
                 )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.packing_ihram_reminder),
+                        modifier = Modifier.padding(12.dp),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 Button(onClick = { adding = true }) { Text(stringResource(R.string.add_item)) }
             }
         }
         PackingCategory.entries.forEach { category ->
-            val inCategory = items.filter { it.category == category }
+            val inCategory = visibleItems.filter { it.category == category }
             if (inCategory.isNotEmpty()) {
                 item(key = "header_" + category.name) {
                     Text(
@@ -107,13 +149,6 @@ fun PackingScreen(contentPadding: PaddingValues) {
                     )
                 }
             }
-        }
-        item {
-            Text(
-                text = stringResource(R.string.trip_later),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 

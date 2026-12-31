@@ -92,12 +92,34 @@ Implementation notes:
 
 ## Packing list (first part of the journey stage)
 
-- Built-in and custom items by category, quantity, four statuses and packed progress, saved locally.
-- Not yet done: separate lists by traveller type, ihram restriction notes, flights, hotels, transfers, timeline and PDF export.
-- Unit tests pass in CI; not yet tested on a device.
+- Built-in and custom items by category, traveller profile filter (all, men, women, children, seniors), quantity, four statuses, remaining counter, general ihram reminder note, and packed progress, saved locally with DataStore.
+- Unit tests pass; not yet tested on a device.
 
 ## Umrah guide
 
 - Eleven steps with saved progress, in the rituals tab. Wording is summarized; no book text is bundled.
 - References: Ibn Baz, "Sifat al-Umrah" booklet; Ibn Uthaymin, "Sifat al-Hajj wal-Umrah"; the owner's own step list.
 - Pending: review by a qualified person, per-step page references, and checking the other supplied books.
+
+## Offline trip planner, timeline and PDF export (Room)
+
+- Added Room (`2.8.5` with KSP `2.3.16`) for structured offline trip persistence (`trips`, `flight_segments`, `stays`, `transfers`) with foreign keys and cascading deletes.
+- Supports multiple trips (Umrah, Hajj, Ziyarah, Combined), Makkah-first / Madinah-first arrival order, active trip switching, archiving, flight segments (with miqat/flight disclaimer), hotel stays, transfers, and a chronological Timeline.
+- Offline A4 PDF itinerary generation via Android `PdfDocument` and manual sharing through `FileProvider` + Android Sharesheet (no account, no cloud upload).
+- Home screen now displays active trip status ("What should I do now?" / next timeline event) and local offline progress for guide, packing, and counters.
+- Unit tests cover chronological sorting, next-event resolution, and date parsing; not yet tested on a device.
+
+## Native Haram crowd status & offline map foundation
+
+- Replaced the Maps placeholder with an in-app dual-tab screen:
+  - **Haram crowd status:** native cards for Al-Masjid al-Haram (Mataf & Mas'a zones) and Al-Masjid an-Nabawi (explicitly scoped to Al-Salam Corridor only, never generalized to the entire mosque), showing symbol + text badges, freshness rules (`LIVE / ESTIMATED / CACHED / UNAVAILABLE`), observation/fetch timestamps, and official source attribution. Reports `UNAVAILABLE` honestly until an approved official API/feed is integrated (no scraping or invented crowd levels).
+  - **Map & offline packs foundation:** provider abstraction (`OfflineMapPackRepository`) with `PROVIDER_PENDING` pack lifecycle (MapLibre candidate; no bundled tiles and no OSM bulk download) plus curated offline reference landmarks for Makkah, the Holy Sites, and Madinah.
+- Unit tests verify freshness downgrades (missing timestamp, stale expiry, missing level) and Madinah scope guard; not yet tested on a device.
+
+## Official agencies directory, Prayer & Qibla, and More hub
+
+- Replaced the More placeholder with a structured hub linking Trips, Packing, Official Help, Prayer & Qibla, Religious Library governance status, and Settings/Privacy/Sources.
+- **Official agencies directory (offline):** verified contacts and official sites from `docs/REQUIREMENTS.md` §3.9 (including PRH Answering the Questioners `8001222100`, `8001222400`, `8001111935`), category filter, search, `ACTION_DIAL` / copy / open-site actions, verification date (`2026-12-31`), and toll-free outside-KSA notice.
+- **Prayer times & Qibla (offline):** pure astronomical Umm al-Qura calculator (Standard & Hanafi Asr), preset cities with explicit method and timezone attribution, spherical Qibla bearing & distance, and device compass sensor dial with calibration disclaimer (zero extra permissions).
+- **Religious library governance & accessibility settings:** transparent status screen confirming Quran (awaiting KSU Ayat / licensed asset approval) and Hadith (explicitly deferred pending Dorar written API permission) with zero unlicensed text bundled; DataStore-backed font scaling (`1.0x`, `1.15x`, `1.3x`) and high-contrast mode.
+- Unit tests cover official directory integrity/filtering and prayer/Qibla calculations; not yet tested on a device.

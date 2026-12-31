@@ -1,6 +1,8 @@
 package com.sa4ac3n.umr.packing
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PackingTest {
@@ -33,5 +35,22 @@ class PackingTest {
             base[2].copy(status = PackingStatus.BOUGHT)
         )
         assertEquals(1 to 2, packingProgress(items))
+    }
+
+    @Test
+    fun profileFilterIncludesSharedAndProfileSpecificAndCustomItems() {
+        val custom = PackingItem("custom_1", PackingCategory.HEALTH, customName = "Glasses")
+        val all = defaultPackingItems + custom
+
+        val womenList = filterPackingByProfile(all, PackingProfile.WOMEN)
+        assertTrue(womenList.any { it.id == "women_attire" })
+        assertTrue(womenList.any { it.id == "passport" })
+        assertTrue(womenList.any { it.id == "custom_1" })
+        assertFalse(womenList.any { it.id == "ihram" })
+
+        val menList = filterPackingByProfile(all, PackingProfile.MEN)
+        assertTrue(menList.any { it.id == "ihram" })
+        assertFalse(menList.any { it.id == "women_attire" })
+        assertTrue(menList.any { it.id == "custom_1" })
     }
 }

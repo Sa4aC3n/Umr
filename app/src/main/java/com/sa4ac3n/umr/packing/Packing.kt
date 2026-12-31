@@ -12,6 +12,14 @@ enum class PackingCategory(@StringRes val label: Int) {
     DOCUMENTS(R.string.cat_documents)
 }
 
+enum class PackingProfile(@StringRes val label: Int) {
+    ALL(R.string.profile_all),
+    MEN(R.string.profile_men),
+    WOMEN(R.string.profile_women),
+    CHILDREN(R.string.profile_children),
+    SENIORS(R.string.profile_seniors)
+}
+
 enum class PackingStatus { NEEDED, BOUGHT, PACKED, NOT_NEEDED }
 
 const val MAX_QUANTITY = 99
@@ -23,7 +31,8 @@ data class PackingItem(
     @StringRes val nameRes: Int? = null,
     val customName: String? = null,
     val status: PackingStatus = PackingStatus.NEEDED,
-    val quantity: Int = 1
+    val quantity: Int = 1,
+    val profile: PackingProfile = PackingProfile.ALL
 ) {
     val isCustom: Boolean get() = customName != null
 
@@ -32,14 +41,17 @@ data class PackingItem(
 }
 
 val defaultPackingItems = listOf(
-    PackingItem("ihram", PackingCategory.IHRAM, nameRes = R.string.item_ihram),
-    PackingItem("belt", PackingCategory.IHRAM, nameRes = R.string.item_belt),
+    PackingItem("ihram", PackingCategory.IHRAM, nameRes = R.string.item_ihram, profile = PackingProfile.MEN),
+    PackingItem("belt", PackingCategory.IHRAM, nameRes = R.string.item_belt, profile = PackingProfile.MEN),
+    PackingItem("women_attire", PackingCategory.IHRAM, nameRes = R.string.item_women_attire, profile = PackingProfile.WOMEN),
     PackingItem("clothes", PackingCategory.CLOTHING, nameRes = R.string.item_clothes),
     PackingItem("shoes", PackingCategory.CLOTHING, nameRes = R.string.item_shoes),
     PackingItem("soap", PackingCategory.HYGIENE, nameRes = R.string.item_soap),
     PackingItem("brush", PackingCategory.HYGIENE, nameRes = R.string.item_brush),
     PackingItem("meds", PackingCategory.HEALTH, nameRes = R.string.item_meds),
     PackingItem("sun", PackingCategory.HEALTH, nameRes = R.string.item_sun),
+    PackingItem("child_id", PackingCategory.HEALTH, nameRes = R.string.item_child_id, profile = PackingProfile.CHILDREN),
+    PackingItem("senior_support", PackingCategory.HEALTH, nameRes = R.string.item_senior_support, profile = PackingProfile.SENIORS),
     PackingItem("charger", PackingCategory.ELECTRONICS, nameRes = R.string.item_charger),
     PackingItem("powerbank", PackingCategory.ELECTRONICS, nameRes = R.string.item_powerbank),
     PackingItem("passport", PackingCategory.DOCUMENTS, nameRes = R.string.item_passport),
@@ -68,6 +80,12 @@ fun mergePackingItems(saved: Map<String, String>): List<PackingItem> {
         .toSortedMap()
         .mapNotNull { (id, value) -> decode(id, value, null) }
     return builtIn + custom
+}
+
+/** Filters items for a traveller profile while always keeping universal and custom items. */
+fun filterPackingByProfile(items: List<PackingItem>, profile: PackingProfile): List<PackingItem> {
+    if (profile == PackingProfile.ALL) return items
+    return items.filter { it.isCustom || it.profile == PackingProfile.ALL || it.profile == profile }
 }
 
 /** Packed items out of those still wanted. */
