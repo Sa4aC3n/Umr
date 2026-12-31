@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +54,11 @@ private enum class AppDestination(@StringRes val label: Int, val inBottomBar: Bo
 @Composable
 fun ManasekApp() {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME) }
+
+    // Back returns to the home screen before leaving the app.
+    BackHandler(enabled = selectedDestination != AppDestination.HOME) {
+        selectedDestination = AppDestination.HOME
+    }
 
     val direction = if (booleanResource(R.bool.is_rtl)) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(LocalLayoutDirection provides direction) {
@@ -87,11 +93,7 @@ fun ManasekApp() {
                     contentPadding = innerPadding,
                     onOpenDestination = { selectedDestination = it }
                 )
-                AppDestination.TRIP -> PlaceholderScreen(
-                    title = stringResource(R.string.trip_title),
-                    description = stringResource(R.string.trip_body),
-                    contentPadding = innerPadding
-                )
+                AppDestination.TRIP -> PackingScreen(contentPadding = innerPadding)
                 AppDestination.RITUALS -> RitualsScreen(contentPadding = innerPadding)
                 AppDestination.MAPS -> PlaceholderScreen(
                     title = stringResource(R.string.maps_title),

@@ -89,3 +89,9 @@ Implementation notes:
 - Saved locally with Preferences DataStore. Room is deferred until structured trip data is added.
 - Unit tests cover the counter rules; CI runs them on each build.
 - Not yet tested on a device. Religious review of the on-screen explanations is pending.
+
+## Packing list (first part of the journey stage)
+
+- Built-in and custom items by category, quantity, four statuses and packed progress, saved locally.
+- Not yet done: separate lists by traveller type, ihram restriction notes, flights, hotels, transfers, timeline and PDF export.
+- Unit tests pass in CI; not yet tested on a device.
